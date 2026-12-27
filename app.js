@@ -4,17 +4,16 @@
 const SOURCES = [
   {
     url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json',
-    parse: d => ({ vnd: d.eur.vnd, sgd: d.eur.sgd, date: d.date }),
+    parse: d => ({ vnd: d.eur.vnd, date: d.date }),
   },
   {
     url: 'https://latest.currency-api.pages.dev/v1/currencies/eur.json',
-    parse: d => ({ vnd: d.eur.vnd, sgd: d.eur.sgd, date: d.date }),
+    parse: d => ({ vnd: d.eur.vnd, date: d.date }),
   },
   {
     url: 'https://open.er-api.com/v6/latest/EUR',
     parse: d => ({
       vnd: d.rates.VND,
-      sgd: d.rates.SGD,
       date: new Date(d.time_last_update_unix * 1000).toISOString().slice(0, 10),
     }),
   },
@@ -22,12 +21,11 @@ const SOURCES = [
 
 const STALE_MS = 48 * 3600 * 1000;
 const RATES_KEY = 'rates.v1';
-const CUR_KEY = 'currency';
 
-const CURRENCIES = {
-  vnd: { code: 'VND', label: '🇻🇳 Vietnamese đồng', decimals: 0, chips: [10e3, 20e3, 50e3, 100e3, 200e3, 500e3, 1e6] },
-  sgd: { code: 'SGD', label: '🇸🇬 Singapore dollar', decimals: 2, chips: [5, 10, 20, 50, 100, 200] },
-};
+// The VND field is entered in thousands: typing "1250" means 1 250 000 VND.
+const VND_UNIT = 1000;
+const VND_DECIMALS = 3; // "12,5" → 12 500 VND
+const VND_CHIPS = [10e3, 20e3, 50e3, 100e3, 200e3, 500e3, 1e6];
 const EUR_DECIMALS = 2;
 
 // ---- Number handling ----
@@ -50,14 +48,22 @@ function fmtInput(n, decimals) {
   return i.replace(/\B(?=(\d{3})+(?!\d))/g, GROUP) + (f ? DEC + f : '');
 }
 
-function fmtRate(n) {
-  return new Intl.NumberFormat(undefined, { maximumSignificantDigits: 5 }).format(n);
-}
-
 function compact(n) {
   if (n >= 1e6 && n % 1e6 === 0) return n / 1e6 + 'M';
   if (n >= 1e3 && n % 1e3 === 0) return n / 1e3 + 'k';
   return String(n);
+}
+
+/** Format a thousands value for the VND field, dropping needless decimals. */
+function fmtThousands(k) {
+  const decimals = k >= 100 ? 0 : 1;
+  return fmtInput(k, decimals).replace(new RegExp('\\' + DEC + '0$'), '');
+}
+
+/** Parse the VND field (in thousands) to full VND. "m" means million VND. */
+function parseVnd(text) {
+  const v = parse(text);
+  return /[km]\s*$/i.test(text) ? v : v * VND_UNIT;
 }
 
 /** Parse user text. Supports k / m suffixes. Returns NaN if empty. */
@@ -115,14 +121,13 @@ const $ = id => document.getElementById(id);
 const foreignEl = $('foreign');
 const eurEl = $('eur');
 
-let currency = localStorage.getItem(CUR_KEY) === 'sgd' ? 'sgd' : 'vnd';
 let rates = loadCachedRates();
 let lastEdited = 'foreign';
 
 function loadCachedRates() {
   try {
     const r = JSON.parse(localStorage.getItem(RATES_KEY));
-    if (r && r.vnd > 0 && r.sgd > 0) return r;
+    if (r && r.vnd > 0) return r;
   } catch {}
   return null;
 }
@@ -130,16 +135,22 @@ function loadCachedRates() {
 // ---- Conversion ----
 function recompute() {
   if (!rates) return;
-  const cfg = CURRENCIES[currency];
-  const rate = rates[currency]; // foreign units per 1 EUR
+  const rate = rates.vnd; // VND per 1 EUR
   if (lastEdited === 'foreign') {
-    const v = parse(foreignEl.value);
+    const v = parseVnd(foreignEl.value);
     eurEl.value = Number.isFinite(v) ? fmtInput(v / rate, EUR_DECIMALS) : '';
   } else {
     const v = parse(eurEl.value);
-    foreignEl.value = Number.isFinite(v) ? fmtInput(v * rate, cfg.decimals) : '';
+    foreignEl.value = Number.isFinite(v) ? fmtThousands(v * rate / VND_UNIT) : '';
   }
   updateClearButtons();
+  updateVndFull();
+}
+
+/** Show the full VND amount under the field, e.g. "= 1 250 000 VND". */
+function updateVndFull() {
+  const v = parseVnd(foreignEl.value);
+  $('foreign-full').textContent = Number.isFinite(v) && v > 0 ? `= ${fmt(Math.round(v), 0)} VND` : '';
 }
 
 function updateClearButtons() {
@@ -150,20 +161,14 @@ function updateClearButtons() {
 
 // ---- Rendering ----
 function render() {
-  const cfg = CURRENCIES[currency];
-  document.querySelectorAll('.segmented button').forEach(b =>
-    b.setAttribute('aria-checked', String(b.dataset.cur === currency)));
-  $('foreign-label').textContent = cfg.label;
-  $('foreign-code').textContent = cfg.code;
-
   const chips = $('chips');
-  chips.replaceChildren(...cfg.chips.map(n => {
+  chips.replaceChildren(...VND_CHIPS.map(n => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'chip';
-    b.textContent = currency === 'vnd' ? compact(n) + ' ₫' : 'S$' + n;
+    b.textContent = compact(n) + ' ₫';
     b.addEventListener('click', () => {
-      foreignEl.value = fmtInput(n, 0);
+      foreignEl.value = fmtThousands(n / VND_UNIT);
       lastEdited = 'foreign';
       recompute();
     });
@@ -180,12 +185,9 @@ function renderRates() {
     sub.textContent = meta.textContent = '';
     return;
   }
-  const cfg = CURRENCIES[currency];
-  const r = rates[currency];
-  main.textContent = `1 EUR = ${currency === 'vnd' ? fmt(r, 0) : fmtRate(r)} ${cfg.code}`;
-  sub.textContent = currency === 'vnd'
-    ? `${fmt(100000, 0)} VND = ${fmt(100000 / r, 2)} EUR`
-    : `1 SGD = ${fmtRate(1 / r)} EUR`;
+  const r = rates.vnd;
+  main.textContent = `1 EUR = ${fmt(r, 0)} VND`;
+  sub.textContent = `${fmt(100000, 0)} VND = ${fmt(100000 / r, 2)} EUR`;
 
   const day = new Date(rates.date + 'T00:00:00');
   const dateStr = isNaN(day) ? rates.date
@@ -226,7 +228,7 @@ async function refreshRates({ manual = false } = {}) {
     for (const src of SOURCES) {
       try {
         const r = src.parse(await fetchJson(src.url));
-        if (r.vnd > 0 && r.sgd > 0) {
+        if (r.vnd > 0) {
           rates = { ...r, fetchedAt: Date.now() };
           localStorage.setItem(RATES_KEY, JSON.stringify(rates));
           renderRates();
@@ -248,7 +250,7 @@ async function refreshRates({ manual = false } = {}) {
 // ---- Events ----
 foreignEl.addEventListener('input', () => {
   lastEdited = 'foreign';
-  liveFormat(foreignEl, CURRENCIES[currency].decimals);
+  liveFormat(foreignEl, VND_DECIMALS);
   recompute();
 });
 eurEl.addEventListener('input', () => {
@@ -256,10 +258,13 @@ eurEl.addEventListener('input', () => {
   liveFormat(eurEl, EUR_DECIMALS);
   recompute();
 });
-// Normalise shorthand ("50k") on blur
+// Normalise shorthand ("50k" = 50 000 VND, "2m" = 2 000 000 VND) to thousands on blur
 foreignEl.addEventListener('blur', () => {
-  const v = parse(foreignEl.value);
-  if (Number.isFinite(v) && /[kKmM]\s*$/.test(foreignEl.value)) foreignEl.value = fmtInput(v, CURRENCIES[currency].decimals);
+  const v = parseVnd(foreignEl.value);
+  if (Number.isFinite(v) && /[kKmM]\s*$/.test(foreignEl.value)) {
+    foreignEl.value = fmtThousands(v / VND_UNIT);
+    updateVndFull();
+  }
 });
 for (const el of [foreignEl, eurEl]) {
   el.addEventListener('focus', () => el.select());
@@ -270,18 +275,8 @@ document.querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click
   e.preventDefault();
   foreignEl.value = eurEl.value = '';
   updateClearButtons();
+  updateVndFull();
   $(b.dataset.clear).focus();
-}));
-
-document.querySelectorAll('.segmented button').forEach(b => b.addEventListener('click', () => {
-  if (b.dataset.cur === currency) return;
-  currency = b.dataset.cur;
-  localStorage.setItem(CUR_KEY, currency);
-  // Keep the EUR amount, recompute the foreign side
-  lastEdited = eurEl.value ? 'eur' : 'foreign';
-  if (lastEdited === 'foreign') foreignEl.value = '';
-  render();
-  recompute();
 }));
 
 $('refresh').addEventListener('click', () => refreshRates({ manual: true }));

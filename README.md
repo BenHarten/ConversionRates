@@ -1,10 +1,11 @@
-# Rates: VND / SGD ⇄ EUR
+# Rates: VND ⇄ EUR
 
-A tiny installable web app (PWA) for converting quickly between **VND ⇄ EUR** and **SGD ⇄ EUR** with the latest daily rates. It uses Material 3 styling, is designed mobile first, works offline, and needs no build step.
+A tiny installable web app (PWA) for converting quickly between **VND ⇄ EUR** with the latest daily rates. It uses Material 3 styling, is designed mobile first, works offline, and needs no build step.
 
 ## Features
 - Type in either field: the other one updates immediately.
-- Quick-amount chips (10k–1M ₫, S$5–200). On a hardware keyboard you can also type shorthand such as `50k` or `2m`.
+- The VND field is entered in thousands: type `1250` for 1 250 000 ₫ (the full amount is shown below the field). Decimals work too, e.g. `12,5` = 12 500 ₫.
+- Quick-amount chips (10k–1M ₫). On a hardware keyboard you can also type shorthand such as `50k` or `2m`.
 - Rates come from [fawazahmed0/currency-api](https://github.com/fawazahmed0/exchange-api), with [open.er-api.com](https://www.exchangerate-api.com/docs/free) as a fallback. Both are free and need no API key.
 - The last rates are saved on the device, so the app keeps working offline and warns you when the rates are older than 48 h.
 - Light and dark theme follow your system setting.

@@ -102,30 +102,6 @@ main {
   gap: 16px;
 }
 
-/* Segmented button */
-.segmented {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border: 1px solid var(--md-outline);
-  border-radius: 20px;
-  overflow: hidden;
-  height: 48px;
-}
-.segmented button {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  border: 0; background: transparent;
-  font-size: 15px; font-weight: 500; letter-spacing: .1px;
-  color: var(--md-on-surface);
-  cursor: pointer;
-}
-.segmented button + button { border-left: 1px solid var(--md-outline); }
-.segmented button .check { width: 18px; height: 18px; display: none; }
-.segmented button[aria-checked="true"] {
-  background: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
-}
-.segmented button[aria-checked="true"] .check { display: block; }
-
 /* Card with fields */
 .card {
   background: var(--md-surface-container);
@@ -166,8 +142,15 @@ main {
 }
 .field input::placeholder { color: var(--md-outline); }
 .suffix {
+  white-space: nowrap;
   font-size: 16px; font-weight: 500;
   color: var(--md-on-surface-variant);
+}
+.field-help {
+  display: block; min-height: 16px;
+  font-size: 12px; line-height: 16px;
+  color: var(--md-on-surface-variant);
+  font-variant-numeric: tabular-nums;
 }
 .clear { visibility: hidden; }
 .field.has-value .clear { visibility: visible; }

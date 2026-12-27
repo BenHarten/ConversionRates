@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Rates · VND SGD ⇄ EUR</title>
-  <meta name="description" content="Quick VND ⇄ EUR and SGD ⇄ EUR converter with the latest rates.">
+  <title>Rates · VND ⇄ EUR</title>
+  <meta name="description" content="Quick VND ⇄ EUR converter with the latest rates.">
   <meta name="theme-color" content="#F4FBFA" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0E1514" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
@@ -26,27 +26,17 @@
   </header>
 
   <main>
-    <div class="segmented" role="radiogroup" aria-label="Currency">
-      <button type="button" role="radio" data-cur="vnd" aria-checked="true">
-        <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-        <span>🇻🇳 VND</span>
-      </button>
-      <button type="button" role="radio" data-cur="sgd" aria-checked="false">
-        <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-        <span>🇸🇬 SGD</span>
-      </button>
-    </div>
-
     <section class="card">
       <label class="field" for="foreign">
-        <span class="field-label" id="foreign-label">🇻🇳 Vietnamese đồng</span>
+        <span class="field-label" id="foreign-label">🇻🇳 Vietnamese đồng · in thousands</span>
         <span class="field-row">
-          <input id="foreign" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" aria-labelledby="foreign-label">
-          <span class="suffix" id="foreign-code">VND</span>
+          <input id="foreign" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" aria-labelledby="foreign-label" aria-describedby="foreign-full">
+          <span class="suffix">k VND</span>
           <button type="button" class="icon-button clear" data-clear="foreign" aria-label="Clear">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
           </button>
         </span>
+        <span class="field-help" id="foreign-full"></span>
       </label>
 
       <div class="divider" aria-hidden="true">

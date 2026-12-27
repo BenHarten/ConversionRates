@@ -1,7 +1,7 @@
 {
-  "name": "Rates · VND SGD ⇄ EUR",
+  "name": "Rates · VND ⇄ EUR",
   "short_name": "Rates",
-  "description": "Quick VND ⇄ EUR and SGD ⇄ EUR converter with the latest rates.",
+  "description": "Quick VND ⇄ EUR converter with the latest rates.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
