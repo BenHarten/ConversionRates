@@ -1,6 +1,6 @@
 // Service worker: offline app shell (stale-while-revalidate).
 // Rates are cached by the app itself in localStorage; API calls are not intercepted.
-const CACHE = 'rates-shell-v2';
+const CACHE = 'rates-shell-v3';
 const SHELL = [
   './',
   'index.html',

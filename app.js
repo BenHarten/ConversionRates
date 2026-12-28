@@ -25,6 +25,7 @@ const RATES_KEY = 'rates.v1';
 // The VND field is entered in thousands: typing "1250" means 1 250 000 VND.
 const VND_UNIT = 1000;
 const VND_DECIMALS = 3; // "12,5" → 12 500 VND
+const BANH_MI_VND = 40000; // assumed price of one bánh mì
 const VND_CHIPS = [10e3, 20e3, 50e3, 100e3, 200e3, 500e3, 1e6];
 const EUR_DECIMALS = 2;
 
@@ -147,10 +148,13 @@ function recompute() {
   updateVndFull();
 }
 
-/** Show the full VND amount under the field, e.g. "= 1 250 000 VND". */
+/** Show the full VND amount and its bánh mì equivalent under the field. */
 function updateVndFull() {
   const v = parseVnd(foreignEl.value);
-  $('foreign-full').textContent = Number.isFinite(v) && v > 0 ? `= ${fmt(Math.round(v), 0)} VND` : '';
+  if (!(Number.isFinite(v) && v > 0)) { $('foreign-full').textContent = ''; return; }
+  const b = v / BANH_MI_VND;
+  const banhMi = new Intl.NumberFormat(undefined, { maximumFractionDigits: b < 10 ? 1 : 0 }).format(b);
+  $('foreign-full').textContent = `= ${fmt(Math.round(v), 0)} VND · ≈ ${banhMi} 🥖 bánh mì`;
 }
 
 function updateClearButtons() {
